@@ -222,19 +222,19 @@ details.pay[open] summary::after{content:"–"}
 
 
 
-/* sponsor marquee */
-.marquee{display:block;position:relative;overflow:hidden;background:var(--cream);color:var(--red);text-decoration:none;border-block:1px solid var(--cream)}
-.marquee .lbl{position:absolute;left:0;top:0;bottom:0;z-index:2;display:flex;align-items:center;padding:0 18px 0 max(5vw,16px);background:var(--cream);font:600 12px Archivo,sans-serif;font-stretch:125%;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;box-shadow:12px 0 14px -6px var(--cream)}
-.mtrack{display:flex;width:max-content;animation:marq var(--dur,40s) linear infinite;padding:14px 0}
-.marquee:hover .mtrack,.marquee:focus-visible .mtrack{animation-play-state:paused}
-.mgroup{display:flex;align-items:center;flex:none}
-.mitem{display:inline-flex;align-items:baseline;gap:8px;padding:0 22px;white-space:nowrap}
-.mitem b{font-family:"Instrument Serif",serif;font-weight:400;font-size:24px;line-height:1}
-.mitem small{font:500 11px Archivo,sans-serif;font-stretch:125%;text-transform:uppercase;letter-spacing:.02em;opacity:.8}
-.mstar{font-size:14px;opacity:.7}
-@keyframes marq{to{transform:translateX(-50%)}}
-@media(prefers-reduced-motion:reduce){.mtrack{animation:none}.marquee{overflow-x:auto}}
-@media(max-width:600px){.marquee .lbl{display:none}.mitem b{font-size:20px}}
+/* sponsor group fade */
+.sprot{display:block;background:var(--cream);color:var(--red);text-decoration:none;text-align:center;padding:18px max(5vw,16px) 20px;border-block:1px solid var(--cream)}
+.sprot .lbl{display:block;font:600 11.5px Archivo,sans-serif;font-stretch:125%;text-transform:uppercase;letter-spacing:.04em;opacity:.8}
+.sgroup{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:10px clamp(18px,3vw,44px);min-height:78px;margin-top:10px;transition:opacity .8s ease,transform .8s ease}
+.sgroup.out{opacity:0;transform:translateY(6px)}
+.sitem{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:22ch}
+.sitem b{font-family:"Instrument Serif",serif;font-weight:400;font-size:clamp(24px,2.8vw,32px);line-height:1.1}
+.sitem small{font:500 11px Archivo,sans-serif;font-stretch:125%;text-transform:uppercase;letter-spacing:.03em;opacity:.8;margin-top:4px}
+.sstar{font-size:14px;opacity:.6;align-self:center}
+.sprot:hover b{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.sprot:focus-visible{outline:2px solid var(--cream);outline-offset:-6px}
+@media(max-width:600px){.sstar{display:none}.sitem{flex:1 1 40%}}
+@media(prefers-reduced-motion:reduce){.sgroup{transition:none}}
 /* reversed palette fixes */
 body::before{mix-blend-mode:multiply;opacity:.12}
 .btn{color:var(--red)}.btn:hover{color:var(--cream)}.btn.ghost:hover{color:var(--red)}
@@ -280,9 +280,9 @@ footer{color:#f0cfc5}footer p{color:rgba(240,207,197,.8)}
     </div>
   </div>
 </header>
-<a class="marquee" href="sponsors.html" aria-label="Our sponsors: see the sponsors page">
-  <span class="lbl">Thank you, sponsors</span>
-  <div class="mtrack" id="mtrack"></div>
+<a class="sprot" href="sponsors.html" aria-label="Our sponsors: see the sponsors page">
+  <span class="lbl">With thanks to our sponsors</span>
+  <span class="sgroup" id="sGroup" aria-live="polite"></span>
 </a>
 
 
@@ -420,28 +420,37 @@ footer{color:#f0cfc5}footer p{color:rgba(240,207,197,.8)}
       .catch(() => {});
   }
 
-  // Sponsor marquee (reads the public Sponsors sheet)
+  // Sponsor names fading in and out in groups (reads the public Sponsors sheet)
   {
     const SP_CSV = 'https://docs.google.com/spreadsheets/d/1ok8UzSThhJiuKHwLnLKvIVN4O7Oqwam3gwIIulRlYOk/gviz/tq?tqx=out:csv&sheet=Sponsors&range=A:D';
-    const track = document.getElementById('mtrack');
+    const box = document.getElementById('sGroup');
     const parseCSV = text => { const rows = []; let row = [], cur = '', q = false;
       for (let i = 0; i < text.length; i++) { const c = text[i];
         if (q) { if (c === '"' && text[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; }
         else if (c === '"') q = true; else if (c === ',') { row.push(cur); cur = ''; }
         else if (c === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; } else if (c !== '\r') cur += c; }
       if (cur || row.length) { row.push(cur); rows.push(row); } return rows; };
-    const label = t => { t = (t || '').toLowerCase(); return t.startsWith('raffle') ? 'Raffle prize' : t.startsWith('in') ? 'In-kind' : t ? 'Sponsor' : ''; };
-    const fill = items => {
-      let list = items.length ? items : [['Your name here', 'Become a sponsor'], ['Raffle prize donors wanted', ''], ['Cash & in-kind sponsors welcome', ''], ['Pledge today', 'See the sponsors page']];
-      while (list.length < 6) list = list.concat(list);
-      const group = '<div class="mgroup">' + list.map(([n, t]) => `<span class="mitem"><b>${esc(n)}</b>${t ? `<small>${esc(t)}</small>` : ''}</span><span class="mstar" aria-hidden="true">&#10022;</span>`).join('') + '</div>';
-      track.innerHTML = group + group.replace('class="mgroup"', 'class="mgroup" aria-hidden="true"');
-      track.style.setProperty('--dur', Math.max(28, list.length * 5) + 's');
+    const label = (t, what) => { t = (t || '').toLowerCase();
+      const kind = t.startsWith('raffle') ? 'Raffle prize' : t.startsWith('in') ? 'In-kind' : 'Sponsor';
+      return what ? kind + ' · ' + what : kind; };
+    let list = [['Your name here', 'Become a sponsor'], ['Raffle prize donors', 'Welcome to join'], ['Cash & in-kind sponsors', 'Welcome to join'], ['Pledge today', 'Tap to see how']];
+    let start = 0;
+    const per = () => window.innerWidth < 600 ? 2 : window.innerWidth < 1000 ? 3 : 4;
+    const show = () => {
+      const n = Math.min(per(), list.length), group = [];
+      for (let k = 0; k < n; k++) group.push(list[(start + k) % list.length]);
+      box.innerHTML = group.map(([nm, t], k) => (k ? '<span class="sstar" aria-hidden="true">&#10022;</span>' : '') +
+        `<span class="sitem"><b>${esc(nm)}</b>${t ? `<small>${esc(t)}</small>` : ''}</span>`).join('');
     };
-    fill([]);
+    show();
+    setInterval(() => {
+      if (list.length <= per()) return;              // everyone fits: keep them all showing
+      box.classList.add('out');
+      setTimeout(() => { start = (start + per()) % list.length; show(); box.classList.remove('out'); }, 800);
+    }, 4200);
     fetch(SP_CSV).then(r => r.ok ? r.text() : Promise.reject()).then(t => {
-      const items = parseCSV(t).slice(1).map(([n = '', ty = '']) => [n.trim(), label(ty.trim())]).filter(([n]) => n);
-      if (items.length) fill(items);
+      const items = parseCSV(t).slice(1).map(([n = '', ty = '', what = '']) => [n.trim(), label(ty.trim(), what.trim())]).filter(([n]) => n);
+      if (items.length) { list = items; start = 0; show(); }
     }).catch(() => {});
   }
 
