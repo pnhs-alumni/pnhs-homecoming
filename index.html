@@ -221,6 +221,20 @@ details.pay[open] summary::after{content:"–"}
 .steps{grid-template-columns:minmax(0,1fr)!important}
 
 
+
+/* sponsor marquee */
+.marquee{display:block;position:relative;overflow:hidden;background:var(--cream);color:var(--red);text-decoration:none;border-block:1px solid var(--cream)}
+.marquee .lbl{position:absolute;left:0;top:0;bottom:0;z-index:2;display:flex;align-items:center;padding:0 18px 0 max(5vw,16px);background:var(--cream);font:600 12px Archivo,sans-serif;font-stretch:125%;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;box-shadow:12px 0 14px -6px var(--cream)}
+.mtrack{display:flex;width:max-content;animation:marq var(--dur,40s) linear infinite;padding:14px 0}
+.marquee:hover .mtrack,.marquee:focus-visible .mtrack{animation-play-state:paused}
+.mgroup{display:flex;align-items:center;flex:none}
+.mitem{display:inline-flex;align-items:baseline;gap:8px;padding:0 22px;white-space:nowrap}
+.mitem b{font-family:"Instrument Serif",serif;font-weight:400;font-size:24px;line-height:1}
+.mitem small{font:500 11px Archivo,sans-serif;font-stretch:125%;text-transform:uppercase;letter-spacing:.02em;opacity:.8}
+.mstar{font-size:14px;opacity:.7}
+@keyframes marq{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.mtrack{animation:none}.marquee{overflow-x:auto}}
+@media(max-width:600px){.marquee .lbl{display:none}.mitem b{font-size:20px}}
 /* reversed palette fixes */
 body::before{mix-blend-mode:multiply;opacity:.12}
 .btn{color:var(--red)}.btn:hover{color:var(--cream)}.btn.ghost:hover{color:var(--red)}
@@ -236,7 +250,7 @@ footer{color:#f0cfc5}footer p{color:rgba(240,207,197,.8)}
   <div class="wrap">
     <img src="logo.png" alt="">
     <b>PNHS Homecoming</b>
-    <div class="links"><a href="#program">Program</a><a href="#rsvp">RSVP</a><a href="#sponsor">Sponsor</a><a href="#photos">Photos</a><a href="#venue">Venue</a></div>
+    <div class="links"><a href="#program">Program</a><a href="#rsvp">RSVP</a><a href="sponsors.html">Sponsors</a><a href="#photos">Photos</a><a href="#venue">Venue</a></div>
   </div>
 </nav>
 
@@ -266,6 +280,11 @@ footer{color:#f0cfc5}footer p{color:rgba(240,207,197,.8)}
     </div>
   </div>
 </header>
+<a class="marquee" href="sponsors.html" aria-label="Our sponsors: see the sponsors page">
+  <span class="lbl">Thank you, sponsors</span>
+  <div class="mtrack" id="mtrack"></div>
+</a>
+
 
 <section class="count" aria-label="Countdown">
   <div class="wrap">
@@ -327,37 +346,12 @@ footer{color:#f0cfc5}footer p{color:rgba(240,207,197,.8)}
 
 <section class="band sponsor" id="sponsor">
   <div class="wrap">
-    <div class="head fade">
-      <h2 class="caps">Be a sponsor <span class="script">help us bring everyone home</span></h2>
-      <p>We're still looking for sponsors to make this homecoming possible. Batchmates, families, and local businesses are all welcome to pledge. Every peso, prize, and helping hand goes into the day.</p>
-    </div>
-    <ul class="ways fade">
-      <li><h3>Cash sponsorship</h3><p>Help cover food, sound, stage, and program costs.</p></li>
-      <li><h3>Raffle prizes</h3><p>Donate appliances, gift items, groceries, or vouchers for the raffle draws.</p></li>
-      <li><h3>In-kind donations</h3><p>Food, drinks, supplies, or services for the day.</p></li>
-    </ul>
     <div class="raffle fade">
       <div>
-        <h3>There will be raffles! <span class="script">and we need prizes</span></h3>
-        <p>Raffle draws are part of the program, open to every member on a confirmed batch list, and we're looking for raffle prize sponsors. Pledge a prize and we'll gladly acknowledge you during the program.</p>
+        <h3>Sponsors &amp; raffle prizes <span class="script">help us bring everyone home</span></h3>
+        <p>There will be raffles, and we&rsquo;re still looking for sponsors and raffle prizes. See who&rsquo;s already given, how to pledge, and who to contact.</p>
       </div>
-      <a class="btn" id="pledgeBtn" href="#sponsor">Pledge now</a>
-    </div>
-    <div class="winners fade">
-      <h3>Last year's raffle winners</h3>
-      <div class="wstrip" id="wstrip"></div>
-    </div>
-    <div class="contact fade">
-      <div>
-        <h3>Pledge online</h3>
-        <p>Fill out the pledge form with what you'd like to give. The committee will contact you to arrange it.</p>
-        <p style="margin-top:16px"><a class="btn ghost" id="pledgeBtn2" href="#sponsor">Open the pledge form</a></p>
-      </div>
-      <div>
-        <h3>Or contact the committee</h3>
-        <ul class="people" id="people"></ul>
-        <p id="peopleNote">Contact details will be posted here soon. You can also send a message through the alumni group.</p>
-      </div>
+      <a class="btn" href="sponsors.html">Visit the sponsors page</a>
     </div>
   </div>
 </section>
@@ -405,17 +399,7 @@ footer{color:#f0cfc5}footer p{color:rgba(240,207,197,.8)}
   const heroBtn = document.querySelector('.foot .btn');
   heroBtn.href = '#rsvp';
 
-  const PLEDGE_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfA6MoTrrXwJZVVKOUMAu2ecLp3vyj8tllyhy9g_FTynWWXVA/viewform';
-  ['pledgeBtn', 'pledgeBtn2'].forEach(id => { const b = document.getElementById(id); b.href = PLEDGE_URL; b.target = '_blank'; b.rel = 'noopener'; });
-
-  // Committee contacts: add entries as ['Name', 'Role', '0917 000 0000']
-  const CONTACTS = [['Pledge Committee · Batch 2011', 'Sponsorships, pledges & raffle prizes', '+63 970 909 6466']];
   const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  if (CONTACTS.length) {
-    document.getElementById('people').innerHTML = CONTACTS.map(([n, r, m]) => `<li><b>${esc(n)}</b><span>${esc(r)}</span><br><a class="tel" href="tel:${esc(m.replace(/\s/g, ''))}">${esc(m)}</a></li>`).join('');
-    document.getElementById('peopleNote').textContent = 'Call or text to pledge cash, raffle prizes, or in-kind donations.';
-  }
-
   // Batch registration
   const REG_URL = RSVP_URL;        // batch registration Google Form link
   const CONFIRMED_CSV = 'https://docs.google.com/spreadsheets/d/13tO6-OtmTIEDEAoTVQn-VP9xILPv__TQFvn8x_eUcAY/gviz/tq?tqx=out:csv&sheet=Confirmed&range=A:A';  // published CSV of the "Confirmed" tab (batch years only)
@@ -434,6 +418,31 @@ footer{color:#f0cfc5}footer p{color:rgba(240,207,197,.8)}
     fetch(CONFIRMED_CSV).then(r => r.ok ? r.text() : Promise.reject())
       .then(t => showBatches(t.split(/\r?\n/).map(l => l.split(',')[0].replace(/"/g, '').trim()).filter(v => v && !/^batch$/i.test(v))))
       .catch(() => {});
+  }
+
+  // Sponsor marquee (reads the public Sponsors sheet)
+  {
+    const SP_CSV = 'https://docs.google.com/spreadsheets/d/1ok8UzSThhJiuKHwLnLKvIVN4O7Oqwam3gwIIulRlYOk/gviz/tq?tqx=out:csv&sheet=Sponsors&range=A:D';
+    const track = document.getElementById('mtrack');
+    const parseCSV = text => { const rows = []; let row = [], cur = '', q = false;
+      for (let i = 0; i < text.length; i++) { const c = text[i];
+        if (q) { if (c === '"' && text[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; }
+        else if (c === '"') q = true; else if (c === ',') { row.push(cur); cur = ''; }
+        else if (c === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; } else if (c !== '\r') cur += c; }
+      if (cur || row.length) { row.push(cur); rows.push(row); } return rows; };
+    const label = t => { t = (t || '').toLowerCase(); return t.startsWith('raffle') ? 'Raffle prize' : t.startsWith('in') ? 'In-kind' : t ? 'Sponsor' : ''; };
+    const fill = items => {
+      let list = items.length ? items : [['Your name here', 'Become a sponsor'], ['Raffle prize donors wanted', ''], ['Cash & in-kind sponsors welcome', ''], ['Pledge today', 'See the sponsors page']];
+      while (list.length < 6) list = list.concat(list);
+      const group = '<div class="mgroup">' + list.map(([n, t]) => `<span class="mitem"><b>${esc(n)}</b>${t ? `<small>${esc(t)}</small>` : ''}</span><span class="mstar" aria-hidden="true">&#10022;</span>`).join('') + '</div>';
+      track.innerHTML = group + group.replace('class="mgroup"', 'class="mgroup" aria-hidden="true"');
+      track.style.setProperty('--dur', Math.max(28, list.length * 5) + 's');
+    };
+    fill([]);
+    fetch(SP_CSV).then(r => r.ok ? r.text() : Promise.reject()).then(t => {
+      const items = parseCSV(t).slice(1).map(([n = '', ty = '']) => [n.trim(), label(ty.trim())]).filter(([n]) => n);
+      if (items.length) fill(items);
+    }).catch(() => {});
   }
 
   // Countdown to 7:30 AM Manila time, Dec 27 2026
@@ -469,15 +478,6 @@ footer{color:#f0cfc5}footer p{color:rgba(240,207,197,.8)}
   const mosaic = document.getElementById('mosaic');
   mosaic.innerHTML = photos.map(([n, a, c]) =>
     `<figure class="${c} fade" tabindex="0"><img src="h${n}.jpg" alt="${a}"><img class="col" src="p${n}.jpg" alt=""></figure>`).join('');
-  const wins = [
-    [14, 'Raffle winners holding a rice cooker and an electric kettle'],
-    [15, 'Three raffle winners with plastic drawer cabinets'],
-    [16, 'Five raffle winners each with a sack of rice'],
-    [17, 'Raffle winners on stage with sacks of rice']
-  ];
-  const wstrip = document.getElementById('wstrip');
-  wstrip.innerHTML = wins.map(([n, a]) => `<figure tabindex="0"><img src="h${n}.jpg" alt="${a}"><img class="col" src="p${n}.jpg" alt=""></figure>`).join('');
-  wstrip.addEventListener('click', e => { const f = e.target.closest('figure'); if (f) f.classList.toggle('on'); });
   mosaic.addEventListener('click', e => {
     const f = e.target.closest('figure'); if (!f) return;
     mosaic.querySelectorAll('figure.on').forEach(x => x !== f && x.classList.remove('on'));
